@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>מי הכי סביר? | WHO’S MOST LIKELY?</title>
+<meta name="claude:search" content="משחק מסיבה בעברית לחברים סביב טלפון אחד. מזינים שמות, בוחרים קטגוריה או בונים קטגוריה משלהם עם שאלות, כל שחקן מצביע בסתר על מי הכי סביר, ואז חושפים תוצאות עם קונפטי. דומה למשחקי Most Likely To. צבעי פסטל סגול וורוד.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800;900&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.24.7/babel.min.js"></script>
+<style>
+:root{--bg1:#f6e9ff;--bg2:#ffe3f1;--bg3:#e2eaff;--card:rgba(255,255,255,.82);--text:#2d1b4e;--muted:#7a6a96;--line:#e6d9f7;--p:#8b5cf6;--k:#ec4899;--soft:#f3e8ff;--shadow:0 10px 30px rgba(139,92,246,.22);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg1:#1d1233;--bg2:#2a1236;--bg3:#16193a;--card:rgba(48,30,80,.82);--text:#f6ecff;--muted:#c0acdf;--line:#4a3578;--soft:#3a2766;--shadow:0 10px 30px rgba(0,0,0,.4);color-scheme:dark}}
+:root[data-theme="dark"]{--bg1:#1d1233;--bg2:#2a1236;--bg3:#16193a;--card:rgba(48,30,80,.82);--text:#f6ecff;--muted:#c0acdf;--line:#4a3578;--soft:#3a2766;--shadow:0 10px 30px rgba(0,0,0,.4);color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;background:linear-gradient(160deg,var(--bg1),var(--bg2) 55%,var(--bg3)) fixed;color:var(--text);font-family:'Rubik','Heebo',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;font-size:18px;overflow-x:hidden}
+button,input{font-family:inherit;color:inherit}
+.deco{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.deco span{position:absolute;font-size:34px;opacity:.5;animation:float 7s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-18px) rotate(10deg)}}
+.wrap{position:relative;z-index:1;max-width:540px;margin:0 auto;padding:16px 18px 40px;min-height:100vh;display:flex;flex-direction:column;gap:16px}
+.screen{display:flex;flex-direction:column;gap:16px;flex:1;animation:pop .35s ease both}
+@keyframes pop{from{opacity:0;transform:scale(.96) translateY(10px)}}
+.card{background:var(--card);backdrop-filter:blur(10px);border:2px solid var(--line);border-radius:28px;padding:20px;box-shadow:var(--shadow)}
+h1,h2,p{margin:0}
+h2{font-size:28px;font-weight:900}
+.muted{color:var(--muted);font-size:16px}
+.btn{border:0;border-radius:999px;padding:17px 26px;font-size:21px;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--p),var(--k));box-shadow:0 8px 20px rgba(236,72,153,.35);cursor:pointer;width:100%;transition:transform .15s,opacity .2s}
+.btn:active{transform:scale(.96)}
+.btn:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
+.btn.ghost{background:var(--soft);color:var(--text);box-shadow:none;border:2px solid var(--line)}
+.btn.sm{font-size:16px;padding:11px 18px;width:auto}
+:focus-visible{outline:3px solid var(--k);outline-offset:3px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px}
+.icon{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--card);font-size:20px;cursor:pointer}
+input{width:100%;border:2px solid var(--line);background:var(--card);border-radius:20px;padding:15px 18px;font-size:20px;outline:none}
+input:focus{border-color:var(--p)}
+.row{display:flex;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{display:flex;align-items:center;gap:8px;background:var(--soft);border:2px solid var(--line);border-radius:999px;padding:6px 8px 6px 14px;font-weight:600;animation:pop .3s both}
+.chip button{border:0;background:var(--card);border-radius:50%;width:28px;height:28px;cursor:pointer}
+.av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:20px;color:#fff;flex:none}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cat{border:3px solid var(--line);background:var(--card);border-radius:26px;padding:18px 8px;font-size:22px;font-weight:800;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;transition:transform .15s}
+.cat .e{font-size:38px}
+.cat.on{border-color:var(--p);background:var(--soft);transform:scale(1.04);box-shadow:var(--shadow)}
+.pill{border:2px solid var(--line);background:var(--card);border-radius:999px;padding:10px 20px;font-size:19px;font-weight:800;cursor:pointer}
+.pill.on{background:var(--p);color:#fff;border-color:var(--p)}
+.logo{text-align:center;padding:30px 0 6px}
+.logo .big{font-size:84px;display:inline-block;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-10px) rotate(-6deg)}}
+.logo h1{font-size:54px;font-weight:900;line-height:1.05;margin-top:6px;background:linear-gradient(135deg,var(--p),var(--k));-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo .en{direction:ltr;font-weight:800;letter-spacing:.04em;color:var(--muted);font-size:18px;margin-top:6px}
+.q{text-align:center;padding:26px 18px;background:linear-gradient(145deg,var(--p),var(--k));color:#fff;border:0;font-size:30px;font-weight:900;line-height:1.3;border-radius:34px;box-shadow:0 14px 34px rgba(139,92,246,.4);animation:pop .4s both}
+.bar{height:10px;border-radius:9px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--p),var(--k));border-radius:9px;transition:width .4s}
+.center{text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px}
+.pass .av{width:96px;height:96px;font-size:48px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;border:3px solid var(--line);background:var(--card);border-radius:24px;padding:12px 16px;font-size:22px;font-weight:700;cursor:pointer;transition:transform .15s}
+.opt.on{border-color:var(--k);background:var(--soft);transform:scale(1.03)}
+.dots{display:flex;gap:6px;justify-content:center}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.dots i.d{background:var(--p)}
+.res{display:flex;align-items:center;gap:10px;margin:10px 0}
+.res .nm{width:86px;font-weight:700;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.res .tr{flex:1;height:30px;background:var(--soft);border-radius:16px;overflow:hidden}
+.res .fl{height:100%;width:0;border-radius:16px;background:linear-gradient(90deg,var(--p),var(--k));display:flex;align-items:center;justify-content:flex-end;padding:0 10px;color:#fff;font-weight:900;transition:width 1s cubic-bezier(.2,.9,.3,1.2)}
+.win{font-size:38px;font-weight:900;text-align:center;animation:boom .7s both}
+@keyframes boom{0%{transform:scale(.2) rotate(-10deg);opacity:0}70%{transform:scale(1.2)}100%{transform:scale(1)}}
+.drum{font-size:30px;font-weight:900;text-align:center;animation:shake .35s infinite}
+@keyframes shake{25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+.confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
+.ad{border:3px dashed var(--muted);border-radius:22px;padding:22px;text-align:center;color:var(--muted);font-size:15px;min-height:110px;display:grid;place-items:center}
+.modal{position:fixed;inset:0;z-index:60;background:rgba(30,10,60,.55);display:grid;place-items:center;padding:20px}
+.modal .card{width:100%;max-width:400px;display:flex;flex-direction:column;gap:12px;background:var(--bg1)}
+.rank{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:2px dashed var(--line)}
+.rank:last-child{border:0}
+.err{color:var(--k);font-weight:600;font-size:15px}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+@media (min-width:700px){.q{font-size:38px}.wrap{padding-top:30px}}
+</style>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#8b5cf6"><meta name="apple-mobile-web-app-capable" content="yes">
+</head>
+<body>
+<div id="root"></div>
+<a href="privacy.html" style="position:relative;z-index:1;display:block;text-align:center;padding:12px;color:var(--muted);font-size:14px">מדיניות פרטיות</a>
+<script type="text/babel">
+const {useState,useEffect,useRef}=React;
+const K="wml_v1";
+const BANK={
+fun:["מי הכי סביר שיצחק ברגע הכי לא מתאים?","מי הכי סביר שיפיל משהו באמצע שיחה רצינית?","מי הכי סביר שידבר עם חיית מחמד כאילו היא בן אדם?","מי הכי סביר שירקוד באמצע הסופר?","מי הכי סביר שיספר בדיחה ויצחק ממנה לבד?","מי הכי סביר שישכח למה נכנס לחדר?","מי הכי סביר שיתחיל לשיר פתאום בלי סיבה?","מי הכי סביר שיירדם באמצע סרט?","מי הכי סביר שיעשה קולות מצחיקים כשהוא מתרגש?","מי הכי סביר שיתבלבל בין ימות השבוע?","מי הכי סביר שיאכל פיצה עם סכין ומזלג?","מי הכי סביר שילבש את הבגדים הכי צבעוניים ביום רגיל?","מי הכי סביר שיעשה פרצוף מצחיק בכל תמונה?","מי הכי סביר שיחפש את הטלפון כשהוא ביד?"],
+friends:["מי הכי סביר שיזכור יום הולדת של כולם?","מי הכי סביר שיפתיע חבר בעוגה ושיר?","מי הכי סביר שיגיע ראשון לכל מפגש?","מי הכי סביר שיאחר לכל מפגש?","מי הכי סביר שיארגן טיול לכל החבורה?","מי הכי סביר שייתן את העצה הכי טובה?","מי הכי סביר שיבשל ארוחה לכולם?","מי הכי סביר שישמור סוד כמו כספת?","מי הכי סביר שיעודד חבר ברגע קשה?","מי הכי סביר שיפתח את שיחת הקבוצה בבוקר?","מי הכי סביר שיביא חטיפים לכולם?","מי הכי סביר שיציע תמיד לעשות משהו ביחד?","מי הכי סביר שיהיה החבר הכי נאמן בעולם?","מי הכי סביר שיסכים לעזור בהעברת דירה?"],
+school:["מי הכי סביר שיגיע לכיתה עם הציוד הכי מסודר?","מי הכי סביר שישכח לעשות שיעורי בית?","מי הכי סביר שיהיה מנהל בית הספר?","מי הכי סביר שיקבל ציון מושלם במבחן?","מי הכי סביר שיצייר באמצע השיעור?","מי הכי סביר שיענה ראשון לשאלת המורה?","מי הכי סביר שיהיה המורה האהוב על כולם?","מי הכי סביר שישכח את הקלמר בבית?","מי הכי סביר שיביא את הכריך הכי טעים להפסקה?","מי הכי סביר שיארגן מסיבת סוף שנה?","מי הכי סביר שיכתוב הכי יפה במחברת?","מי הכי סביר שידע את כל התשובות בחידון?","מי הכי סביר שיחכה לצלצול כבר מתחילת השיעור?","מי הכי סביר שיהיה נציג הכיתה?"],
+imagine:["מי הכי סביר שיהיה מפורסם?","מי הכי סביר שיטייל בכל העולם?","מי הכי סביר שיגור על אי בודד?","מי הכי סביר שיגלה כוכב לכת חדש?","מי הכי סביר שיהפוך לגיבור על?","מי הכי סביר שיכתוב ספר רב מכר?","מי הכי סביר שיהיה אסטרונאוט?","מי הכי סביר שיפתח חברה מצליחה?","מי הכי סביר שיעבור לגור בטירה?","מי הכי סביר שיתיידד עם דינוזאור?","מי הכי סביר שיזכה בגביע העולם?","מי הכי סביר שיהיה במאי סרטים?","מי הכי סביר שיסתדר הכי טוב בשרידות ביער?","מי הכי סביר שיחזור מהעתיד עם סיפורים מדהימים?"]};
+const CATS=[{id:"fun",n:"מצחיק",e:"😂"},{id:"friends",n:"חברות",e:"💜"},{id:"school",n:"בית ספר",e:"🎒"},{id:"imagine",n:"דמיון",e:"🚀"},{id:"random",n:"אקראי",e:"🎲"}];
+const COLS=["#8b5cf6","#ec4899","#f59e0b","#10b981","#3b82f6","#ef4444","#14b8a6","#a855f7","#f97316","#06b6d4"];
+const INIT={screen:"welcome",players:[],cat:null,rounds:10,R:0,packs:[],draft:null,deck:[],di:0,voter:0,phase:"pass",votes:[],results:[],sel:null};
+const shuffle=a=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b};
+const PK="wml_packs_v1";
+const loadPacks=()=>{try{return JSON.parse(localStorage.getItem(PK)||"[]")}catch(e){return []}};
+const load=()=>{try{return {...INIT,...JSON.parse(sessionStorage.getItem(K)||"{}"),packs:loadPacks()}}catch(e){return {...INIT,packs:loadPacks()}}};
+
+function Av({i,n,big}){return <div className="av" style={{background:COLS[i%COLS.length]}}>{n.trim()[0]}</div>}
+
+function Confetti(){
+  const ref=useRef();
+  useEffect(()=>{
+    const c=ref.current,x=c.getContext("2d");c.width=innerWidth;c.height=innerHeight;
+    const P=Array.from({length:150},()=>({x:c.width/2,y:c.height*.4,vx:(Math.random()-.5)*16,vy:-Math.random()*14-4,s:6+Math.random()*8,r:Math.random()*6,vr:Math.random()-.5,c:COLS[Math.floor(Math.random()*COLS.length)]}));
+    let t=0,raf;
+    const f=()=>{x.clearRect(0,0,c.width,c.height);t++;
+      P.forEach(p=>{p.vy+=.3;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.globalAlpha=Math.max(0,1-t/230);x.fillRect(-p.s/2,-p.s/3,p.s,p.s*.6);x.restore()});
+      if(t<230)raf=requestAnimationFrame(f)};
+    f();return()=>cancelAnimationFrame(raf);
+  },[]);
+  return <canvas ref={ref} className="confetti" aria-hidden="true"/>;
+}
+
+function Reveal({s,onNext}){
+  const r=s.results[s.results.length-1],[show,setShow]=useState(false);
+  useEffect(()=>{const t=setTimeout(()=>setShow(true),1700);return()=>clearTimeout(t)},[]);
+  const max=Math.max(...r.counts,1),order=r.counts.map((_,i)=>i).sort((a,b)=>r.counts[b]-r.counts[a]);
+  const last=s.results.length>=s.R;
+  return <div className="screen">
+    <div className="q" style={{fontSize:22,padding:18}}>{r.q}</div>
+    {!show?<div className="card drum">🥁 מתופפים… 🥁</div>:<>
+      <Confetti/>
+      <div className="win">{r.win.length>1?"תיקו! ":"👑 "}{r.win.map(i=>s.players[i]).join(" ו")}</div>
+      <div className="card">{order.map(i=><div className="res" key={i}>
+        <span className="nm">{s.players[i]}</span>
+        <div className="tr"><div className="fl" style={{width:(r.counts[i]/max*100)+"%",minWidth:r.counts[i]?34:0}}>{r.counts[i]||""}</div></div></div>)}</div>
+      <button className="btn" onClick={onNext}>{last?"לתוצאות הסופיות 🏆":"השאלה הבאה ➜"}</button></>}
+  </div>;
+}
+
+function App(){
+  const [s,setS]=useState(load),[modal,setModal]=useState(false),[nm,setNm]=useState(""),[cq,setCq]=useState(""),[err,setErr]=useState("");
+  useEffect(()=>{try{sessionStorage.setItem(K,JSON.stringify(s))}catch(e){}},[s]);
+  useEffect(()=>{try{localStorage.setItem(PK,JSON.stringify(s.packs))}catch(e){}},[s.packs]);
+  const set=p=>setS(x=>({...x,...p})),go=screen=>{setErr("");set({screen})};
+  const {players:P,packs}=s,D=s.draft;
+  const addP=()=>{const n=nm.trim();
+    if(!n)return;if(P.length>=10)return setErr("אפשר עד 10 שחקנים");
+    if(P.includes(n))return setErr("השם הזה כבר קיים, נסו שם אחר");
+    setErr("");set({players:[...P,n]});setNm("")};
+  const addQ=()=>{const q=cq.trim();
+    if(q.length<8||q.length>90)return setErr("השאלה צריכה להיות בין 8 ל-90 תווים");
+    if(D.qs.includes(q))return setErr("השאלה הזאת כבר קיימת");
+    setErr("");set({draft:{...D,qs:[...D.qs,q]}});setCq("")};
+  const newPack=()=>{setErr("");setCq("");set({draft:{id:Date.now()+"",name:"",emoji:"🎯",qs:[]},screen:"build"})};
+  const editPack=p=>{setErr("");setCq("");set({draft:{...p},screen:"build"})};
+  const savePack=()=>{const name=D.name.trim();
+    if(!name)return setErr("נותנים שם לקטגוריה");
+    if(D.qs.length<3)return setErr("צריך לפחות 3 שאלות");
+    const p={...D,name},ex=packs.some(x=>x.id===p.id);
+    setErr("");set({packs:ex?packs.map(x=>x.id===p.id?p:x):[...packs,p],cat:"p:"+p.id,draft:null,screen:"category"})};
+  const delPack=id=>set({packs:packs.filter(x=>x.id!==id),cat:s.cat==="p:"+id?null:s.cat});
+  const start=()=>{
+    const all=Object.values(BANK).flat(),pk=packs.find(p=>"p:"+p.id===s.cat);
+    const pool=s.cat==="random"?all:pk?pk.qs:BANK[s.cat];
+    const deck=shuffle(pool);
+    set({deck,R:Math.min(s.rounds,deck.length),di:0,voter:0,phase:"pass",votes:[],results:[],sel:null,screen:"game"});
+  };
+  const confirm=()=>{
+    const votes=[...s.votes,s.sel];
+    if(votes.length===P.length){
+      const counts=P.map((_,i)=>votes.filter(v=>v===i).length),m=Math.max(...counts);
+      const win=counts.map((c,i)=>c===m?i:-1).filter(i=>i>=0);
+      set({votes,results:[...s.results,{q:s.deck[s.di],counts,win}],screen:"reveal",sel:null});
+    }else set({votes,voter:s.voter+1,phase:"pass",sel:null});
+  };
+  const next=()=>s.results.length>=s.R?go("final"):set({di:s.di+1,voter:0,phase:"pass",votes:[],sel:null,screen:"game"});
+  const skip=()=>set({di:s.di+1,voter:0,phase:"pass",votes:[],sel:null});
+  const canSkip=s.deck.length-s.di-1>=s.R-s.results.length;
+  const cats=[...CATS,...packs.map(p=>({id:"p:"+p.id,n:p.name,e:p.emoji}))];
+  const Back=({to})=><button className="icon" aria-label="חזרה" onClick={()=>go(to)}>→</button>;
+  let body=null;
+
+  if(s.screen==="welcome")body=<div className="screen" style={{justifyContent:"center"}}>
+    <div className="logo"><div className="big">🎉</div><h1>מי הכי סביר?</h1><div className="en">WHO’S MOST LIKELY?</div></div>
+    <p className="muted center">משחק לחברים סביב טלפון אחד. מצביעים בסתר, חושפים ביחד וצוחקים הרבה.</p>
+    <button className="btn" style={{fontSize:26,padding:22}} onClick={()=>go("players")}>🚀 מתחילים משחק</button>
+    <div className="card muted center" style={{fontSize:15}}>בלי חשבונות, בלי שרת ובלי שיתוף מידע. הכול נשאר במכשיר הזה.</div>
+  </div>;
+
+  if(s.screen==="players")body=<div className="screen">
+    <div className="top"><Back to="welcome"/><h2>מי משחק?</h2><span style={{width:44}}/></div>
+    <div className="card" style={{display:"flex",flexDirection:"column",gap:14}}>
+      <div className="row"><input value={nm} maxLength={12} placeholder="שם פרטי" aria-label="שם שחקן" onChange={e=>setNm(e.target.value)} onKeyDown={e=>e.key==="Enter"&&addP()}/>
+      <button className="btn sm" onClick={addP}>הוספה</button></div>
+      {err&&<div className="err">{err}</div>}
+      <div className="chips">{P.map((p,i)=><div className="chip" key={p}><Av i={i} n={p}/>{p}
+        <button aria-label={"הסרת "+p} onClick={()=>set({players:P.filter(x=>x!==p)})}>✕</button></div>)}</div>
+      <p className="muted">{P.length<3?`צריך לפחות 3 שחקנים (${P.length}/10)`:`${P.length} שחקנים מוכנים`}</p>
+    </div>
+    <div style={{flex:1}}/>
+    <button className="btn" disabled={P.length<3} onClick={()=>go("category")}>המשך ➜</button>
+  </div>;
+
+  if(s.screen==="category")body=<div className="screen">
+    <div className="top"><Back to="players"/><h2>על מה נשחק?</h2><span style={{width:44}}/></div>
+    <div className="grid">{cats.map(c=><button key={c.id} className={"cat"+(s.cat===c.id?" on":"")} onClick={()=>set({cat:c.id})}><span className="e">{c.e}</span>{c.n}</button>)}<button className="cat" style={{borderStyle:"dashed"}} onClick={newPack}><span className="e">➕</span>יצירת קטגוריה</button></div>
+    <div className="card"><b>כמה שאלות?</b><div className="chips" style={{marginTop:10}}>
+      {[5,10,15].map(n=><button key={n} className={"pill"+(s.rounds===n?" on":"")} onClick={()=>set({rounds:n})}>{n}</button>)}</div></div>
+    {packs.length>0&&<div className="card"><b>הקטגוריות שלי</b>{packs.map(p=><div className="rank" key={p.id}><span style={{fontSize:28}}>{p.emoji}</span><span style={{flex:1}}>{p.name} <span className="muted">({p.qs.length})</span></span>
+      <button className="icon" aria-label="עריכה" onClick={()=>editPack(p)}>✏️</button>
+      <button className="icon" aria-label="מחיקה" onClick={()=>delPack(p.id)}>🗑</button></div>)}</div>}
+    <div style={{flex:1}}/>
+    <button className="btn" disabled={!s.cat} onClick={start}>יאללה, מתחילים! 🎉</button>
+  </div>;
+
+  if(s.screen==="game"){
+    const name=P[s.voter],pass=s.phase==="pass";
+    body=<div className="screen">
+      <div className="top"><button className="icon" aria-label="תפריט" onClick={()=>setModal(true)}>✕</button>
+        <b>שאלה {s.results.length+1} מתוך {s.R}</b>
+        <button className="btn ghost sm" disabled={!canSkip||!pass} onClick={skip}>דלגו ⏭</button></div>
+      <div className="bar"><i style={{width:(s.results.length/s.R*100)+"%"}}/></div>
+      <div className="q" key={s.di}>{s.deck[s.di]}</div>
+      {pass?<div className="card center pass">
+        <Av i={s.voter} n={name}/>
+        <h2>{name}, תורך להצביע</h2>
+        <p className="muted">העבירו את הטלפון ל{name}. ההצבעה סודית, אף אחד אחר לא מסתכל 👀</p>
+        <button className="btn" onClick={()=>set({phase:"pick"})}>אני {name}, מוכנ/ה 🔒</button>
+      </div>:<div style={{display:"flex",flexDirection:"column",gap:10}}>
+        <p className="muted center">{name}, בחרו מי הכי סביר:</p>
+        {P.map((p,i)=><button key={p} className={"opt"+(s.sel===i?" on":"")} onClick={()=>set({sel:i})}><Av i={i} n={p}/>{p}{s.sel===i&&<span style={{marginInlineStart:"auto"}}>✅</span>}</button>)}
+        <button className="btn" disabled={s.sel===null} onClick={confirm}>אישור הצבעה 🔒</button>
+      </div>}
+      <div className="dots" aria-label="התקדמות הצבעה">{P.map((_,i)=><i key={i} className={i<s.voter||(i===s.voter&&!pass&&false)?"d":""}/>)}</div>
+    </div>;
+  }
+
+  if(s.screen==="build"&&D)body=<div className="screen">
+    <div className="top"><Back to="category"/><h2>בונים קטגוריה</h2><span style={{width:44}}/></div>
+    <div className="card" style={{display:"flex",flexDirection:"column",gap:12}}>
+      <input value={D.name} maxLength={20} placeholder="שם הקטגוריה, למשל: חברים מהעבודה" aria-label="שם הקטגוריה" onChange={e=>set({draft:{...D,name:e.target.value}})}/>
+      <div className="chips">{["🎯","🎉","🍕","🏖️","⚽","🎬","🐶","👨‍👩‍👧"].map(m=><button key={m} className={"pill"+(D.emoji===m?" on":"")} onClick={()=>set({draft:{...D,emoji:m}})}>{m}</button>)}</div>
+    </div>
+    <div className="card" style={{display:"flex",flexDirection:"column",gap:10}}>
+      <b>השאלות ({D.qs.length})</b>
+      <input value={cq} maxLength={90} placeholder="מי הכי סביר ש…" aria-label="שאלה חדשה" onChange={e=>setCq(e.target.value)} onKeyDown={e=>e.key==="Enter"&&addQ()}/>
+      <button className="btn sm" onClick={addQ}>הוספת שאלה</button>
+      {D.qs.map(q=><div className="rank" key={q}><span style={{flex:1,fontSize:16}}>{q}</span><button className="icon" style={{width:36,height:36}} aria-label="מחיקה" onClick={()=>set({draft:{...D,qs:D.qs.filter(x=>x!==q)}})}>🗑</button></div>)}
+      <p className="muted">אפשר לכתוב שאלות על החברים, על אירוע או על נושא. שומרים על שאלות ידידותיות.</p>
+    </div>
+    {err&&<div className="err">{err}</div>}
+    <button className="btn" onClick={savePack}>שמירה ובחירה ✅</button>
+  </div>;
+
+  if(s.screen==="reveal")body=<Reveal s={s} onNext={next} key={s.results.length}/>;
+
+  if(s.screen==="final"){
+    const rk=P.map((n,i)=>({n,i,w:s.results.filter(r=>r.win.includes(i)&&r.counts[i]>0).length,v:s.results.reduce((a,r)=>a+r.counts[i],0)})).sort((a,b)=>b.w-a.w||b.v-a.v);
+    const top=rk[0]?rk[0].w:0;
+    body=<div className="screen">
+      {s.results.length>0&&<Confetti/>}
+      <div className="logo" style={{padding:"10px 0"}}><div className="big" style={{fontSize:64}}>🏆</div><h2 style={{fontSize:36}}>המשחק נגמר!</h2></div>
+      {s.results.length?<div className="card">
+        <p className="muted" style={{marginBottom:6}}>כמה פעמים כל אחד היה הכי סביר</p>
+        {rk.map(r=><div className="rank" key={r.i}><Av i={r.i} n={r.n}/><b style={{flex:1}}>{r.n} {top>0&&r.w===top?"👑":""}</b>
+          <span className="muted">{r.v} קולות</span><b style={{fontSize:24,color:"var(--p)"}}>{r.w}</b></div>)}
+      </div>:<div className="card center">עוד לא ענו על אף שאלה. בואו נתחיל משחק!</div>}
+      <div className="ad" aria-label="מקום שמור לפרסומת">[ AD PLACEHOLDER ]<br/>מקום שמור לפרסומת, מוצג רק אחרי משחק שהסתיים</div>
+      <button className="btn" onClick={()=>go("category")}>שחקו שוב עם אותם שחקנים 🔁</button>
+      <button className="btn ghost" onClick={()=>go("players")}>משחק חדש עם שחקנים אחרים</button>
+    </div>;
+  }
+
+  return <>
+    <div className="deco" aria-hidden="true"><span style={{top:"8%",right:"8%"}}>⭐</span><span style={{top:"30%",left:"6%",animationDelay:"1s"}}>💖</span><span style={{top:"62%",right:"5%",animationDelay:"2s"}}>✨</span><span style={{top:"85%",left:"12%",animationDelay:"3s"}}>🎈</span></div>
+    <div className="wrap">{body}</div>
+    {modal&&<div className="modal" onClick={()=>setModal(false)}><div className="card" onClick={e=>e.stopPropagation()}>
+      <h2>לצאת מהמשחק?</h2>
+      <button className="btn" onClick={()=>setModal(false)}>להמשיך לשחק</button>
+      {s.results.length>0&&<button className="btn ghost" onClick={()=>{setModal(false);go("final")}}>לסיים ולראות תוצאות</button>}
+      <button className="btn ghost" onClick={()=>{setModal(false);go("welcome")}}>חזרה לתפריט הראשי</button>
+    </div></div>}
+  </>;
+}
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+<script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+</body>
+</html>
